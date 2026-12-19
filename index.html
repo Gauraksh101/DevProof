@@ -40,10 +40,52 @@ h1,details button,#meta{overflow-wrap:anywhere}input{min-width:0}button:focus-vi
   header,main{padding:12px 4%}header button{font-size:13px}
   #saved{width:100%}#shots{max-width:100%}
 }
+body{--paper:#fff;--ink:#173730;--muted:#516861;--line:#d9e3de;--wash:#edf5f0;--accent:#17664f;color:var(--ink);background:#f3f6f3}
+body.dark{color-scheme:dark;--paper:#192b28;--ink:#ecf7f1;--muted:#b3c9c1;--line:#37504a;--wash:#223f36;--accent:#b5eb8b;background:#101c1a}
+header,section,nav,button,details,input,textarea,#selectStage{border-color:var(--line)}
+header{padding-block:14px}
+section,nav,button,details,input,textarea,#selectStage{background:var(--paper);color:var(--ink)}
+p,footer,#status,#hint{color:var(--muted)}
+#step,nav .active,#action,#snapshot a{color:var(--accent)}
+nav .active,#action,#journal,#shots::file-selector-button{background:var(--wash)}
+#shots::file-selector-button{color:var(--ink)}
+#feedback{color:#ac4920}.dark #feedback{color:#ffc0a0}
+.hero{color:white;background:radial-gradient(ellipse at 94% 100%,#306952,transparent 63%),#103e36;border:none}
+.hero h1{line-height:1.2;margin:5px 0}
+#editor,nav,.hero{box-shadow:0 6px 20px #102d2510}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#bars button{border:0;text-align:left;padding:8px 0;color:#e1eee9;font-size:12px;font-weight:500;overflow:hidden;background:transparent}
+#bars button:before{content:"";display:block;height:6px;border-radius:5px;background:#568477;margin-bottom:6px}
+#bars .filled:before{background:#bcf67d}
+#bars button:is(:hover,:focus-visible),#bars [aria-current]{color:#cbff79;text-decoration:underline;text-underline-offset:4px}
+#bars button:focus-visible{outline-color:white}
+#bars b{display:none}
+#report{padding:24px;overflow-wrap:anywhere;background:var(--paper);border-radius:14px}
+#report article{border-top:1px solid var(--line);padding:16px 0}
+#report p{white-space:pre-wrap}
+#report img{display:block;max-width:100%;max-height:200mm;margin:12px 0;object-fit:contain}
+#report h2{font-size:21px}
+#report .row{margin-bottom:18px}
+#report .caption{color:var(--accent);font:600 12px monospace;letter-spacing:1px}
+#report h1{font-size:30px}
+#report .entry{font-size:16px;color:var(--ink)}
+@media(max-width:820px){#bars b{display:block}#bars em{display:none}.row{gap:8px}}
+@media(max-width:520px){header{gap:6px}header strong{font-size:18px}header button{font-size:12px;padding:8px}#editor,#report{padding:14px}.summary{gap:8px}#shots{font-size:12px}}
+@media print{
+  @page{margin:16mm}
+  body.printing{color-scheme:light;--paper:white;--ink:#132b24;--muted:#324b44;--line:#bbc9c4;--accent:#12533d;background:white}
+  body.printing header,body.printing main>:not(#report),#report .row{display:none!important}
+  body.printing main,#report{margin:0;padding:0;max-width:none}
+  #report h2,#report h1{break-after:avoid}
+  #report article,#report img{break-inside:avoid}
+  #report img{max-height:160mm}
+}
 </style>
-<header><strong><b>✓</b>DevProof</strong><button id="toggle">Try sample project</button></header>
+<header><strong><b>✓</b>DevProof</strong><div class="row"><button id="theme">Dark</button><button id="toggle">Try sample project</button></div></header>
 <main>
-<section class="hero"><div class="row"><div><small id="mode"></small><h1 id="title"></h1><div id="count"></div></div>
+<section class="hero" id="hero"><div class="row"><div><small id="mode"></small><h1 id="title"></h1><div id="count"></div></div>
 <button class="primary" id="view">Review &amp; export →</button></div><div id="bars"></div></section>
 <details id="links"><summary>Project name &amp; GitHub links</summary><div class="row"><label>Project name<input id="name" placeholder="My project"></label><label>Public GitHub repository<input id="url" placeholder="https://github.com/…"></label><label>Live site or release URL<input id="release" placeholder="https://…"></label></div>
 <div class="row"><button id="load">Check public repo</button><button id="example" hidden>Use example link</button><p id="meta"></p></div><div id="snapshot"></div><p id="status" role="status"></p>
@@ -62,7 +104,7 @@ h1,details button,#meta{overflow-wrap:anywhere}input{min-width:0}button:focus-vi
 <div class="row"><button id="prev">← Back</button><p id="saved" role="status"></p><button id="next"></button></div>
 </section></div>
 <div id="reviewPane" hidden>
-<div class="row"><h2>Review your evidence</h2><button id="download">Download ZIP</button></div>
+<div class="row"><h2>Review your evidence</h2><button id="preview">Preview PDF</button><button id="download">Download ZIP</button></div>
 <p>The ZIP includes your notes and original screenshots. Check for personal information before sharing.</p>
 <div class="summary">
 <section><p>Screenshots</p><strong id="shotsCount"></strong></section>
@@ -73,5 +115,9 @@ h1,details button,#meta{overflow-wrap:anywhere}input{min-width:0}button:focus-vi
 <details><summary>Activity timeline · latest edit per stage</summary><div id="recent"></div></details>
 
 </div>
+<section id="report" hidden>
+<div class="row"><button id="close">← Back to review</button><button id="print">Print / Save PDF</button></div>
+<p class="row">Choose Save as PDF in the print window. Disable browser headers and footers to hide the local address.</p>
+<div id="pages"></div></section>
 <footer>One project per browser profile. Clearing site data deletes your draft. Export a report before leaving. Only the public repository check contacts GitHub. Redact sensitive details before attaching images.</footer></main>
 <script type="module" src="./app.mjs"></script></html>

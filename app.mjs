@@ -82,8 +82,15 @@ function summary(){
   $('bars').replaceChildren()
   current.records.forEach((r,i)=>{
     const done=!!r.note.trim()
-    const bar=document.createElement('span')
-    if(done) bar.className='on'
+    const bar=document.createElement('button')
+    bar.innerHTML='<b>0'+(i+1)+'</b><em></em>'
+    bar.querySelector('em').textContent=r.stage
+    bar.querySelector('em').style.fontStyle='normal'
+    bar.title=r.stage+(done?' · Note recorded':' · No note yet')
+    bar.setAttribute('aria-label',bar.title)
+    if(index===i)bar.setAttribute('aria-current','step')
+    if(done)bar.className='filled'
+    bar.onclick=()=>jump(i)
     $('bars').append(bar)
     $('stages').children[i].textContent='0'+(i+1)+'  '+r.stage+(done?'  ✓':'')
   })
@@ -215,6 +222,78 @@ $('download').onclick=async()=>{
     a.href=URL.createObjectURL(blob);a.download='DevProof-'+label+'.zip';a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),30000)
   }catch{$('feedback').textContent='Export failed. Try smaller images.'}
+}
+function theme(dark) {
+  document.body.classList.toggle('dark',dark)
+  $('theme').textContent=dark?'Light':'Dark'
+  $('theme').title=dark?'Use light mode':'Use dark mode'
+}
+let dark=matchMedia('(prefers-color-scheme: dark)').matches
+try {dark=JSON.parse(localStorage.getItem('devproof-dark'))??dark} catch {}
+theme(dark)
+$('theme').onclick=()=>{
+  dark=!dark
+  theme(dark)
+  try {localStorage.setItem('devproof-dark',JSON.stringify(dark))} catch {}
+}
+
+const reportUrls=[]
+function closeReport(){
+  $('report').hidden=true
+  document.body.classList.remove('printing')
+  $('reviewPane').hidden=false
+  $('links').hidden=false
+  $('hero').hidden=false
+  $('toggle').disabled=false
+  reportUrls.splice(0).forEach(url=>URL.revokeObjectURL(url))
+  $('pages').replaceChildren()
+  $('preview').focus()
+}
+$('close').onclick=closeReport
+$('print').onclick=()=>window.print()
+$('preview').onclick=()=>{
+  const content=$('pages')
+  const append=(parent,tag,text,style='')=>{
+    const element=document.createElement(tag)
+    element.textContent=text
+    element.className=style
+    parent.append(element)
+    return element
+  }
+  append(content,'p',current.sample?'DEVPROOF / FICTIONAL SAMPLE':'DEVPROOF / EVIDENCE REPORT','caption')
+  append(content,'h1',current.name||'Untitled project')
+  append(content,'p',$('count').textContent+' · '+overview(current).images+' screenshots')
+  append(content,'p','Repository: '+(current.url||'Missing')+'\nRelease: '+(current.release||'Missing'))
+  if(current.meta) append(content,'p',current.meta)
+  if(current.snapshot){
+    append(content,'p',current.snapshot.results.join('  /  '))
+    append(content,'p','File names only. Test results and workflow runs are not verified.')
+    append(content,'p',current.snapshot.history.join('\n'))
+  }
+  current.records.forEach((r,i)=>{
+    const block=append(content,'article','')
+    append(block,'h2','0'+(i+1)+'   '+r.stage)
+    append(block,'p',r.note.trim()||'No note recorded','entry')
+    if(r.time)append(block,'p','Last edited: '+r.time)
+    for(const [key,label] of Object.entries({tool:'Capability',model:'Model',effort:'Reasoning effort',why:'Why'})){
+      if(r[key]?.trim())append(block,'p',label+': '+r[key])
+    }
+    r.files.forEach((file,n)=>{
+      const image=append(block,'img','')
+      image.alt=r.stage+' screenshot '+(n+1)
+      image.src=URL.createObjectURL(file)
+      reportUrls.push(image.src)
+    })
+  })
+  $('links').open=false
+  $('links').hidden=true
+  $('hero').hidden=true
+  $('toggle').disabled=true
+  $('reviewPane').hidden=true
+  $('report').hidden=false
+  document.body.classList.add('printing')
+  $('close').focus()
+  window.scrollTo(0,0)
 }
 try{const saved=await openDB();if(saved)current=project=saved}
 catch{$('links').open=true;$('status').textContent='Storage unavailable. Export before closing.'}

@@ -16,24 +16,62 @@ details{padding:12px 16px;border:1px solid #dde1da;background:white;border-radiu
 summary{cursor:pointer;font-weight:600}details p{margin:10px 0}details button{display:block;width:100%;text-align:left;margin-top:7px;font-size:14px}
 h1,details button,#meta{overflow-wrap:anywhere}input{min-width:0}button:focus-visible,summary:focus-visible{outline:3px solid #29755c}
 @media(max-width:700px){.summary{grid-template-columns:1fr 1fr}.summary section{padding:10px}.summary strong{font-size:21px}nav button{min-width:0}nav{min-width:0}}
+
+[hidden]{display:none!important}
+.hero{padding:20px 24px;margin:0 0 14px}
+#bars{margin-top:12px}
+#count{font-size:14px;color:#e1f4e9}
+#step{color:#28705a;font-weight:700;letter-spacing:1px}
+#next,#download{background:#174f40;color:white}
+#note{resize:vertical;min-height:116px;font-size:16px;line-height:1.55}
+#editor{padding:24px}
+#hint{font-size:16px;color:#263d34}
+#journal{border-style:dashed;background:#fafbf9}
+#journal button{display:inline-block;width:auto}
+#shots{border:0;padding:0;font-size:13px}
+#shots::file-selector-button{background:#eef4f1;border:0;padding:10px;border-radius:8px;cursor:pointer}
+#saved{font-size:13px;margin:0}
+#links{margin-bottom:14px}#links input{font-size:16px}
+#reviewPane h2{margin-top:18px}
+#selectStage{display:none}
+@media(max-width:700px){
+  nav{display:none}#selectStage{display:block;width:100%;font:inherit;padding:10px;border:1px solid #ccd7cf;border-radius:9px;background:white;color:inherit}
+  .grid{gap:10px;margin-top:10px}#editor,.hero{padding:16px}
+  header,main{padding:12px 4%}header button{font-size:13px}
+  #saved{width:100%}#shots{max-width:100%}
+}
 </style>
 <header><strong><b>✓</b>DevProof</strong><button id="toggle">Try sample project</button></header>
-<main><section class="hero"><div class="row"><div><small id="mode"></small><h1 id="title"></h1><div id="count"></div></div><button class="primary" id="download">↓ Export evidence ZIP</button></div><div id="bars"></div></section>
+<main>
+<section class="hero"><div class="row"><div><small id="mode"></small><h1 id="title"></h1><div id="count"></div></div>
+<button class="primary" id="view">Review &amp; export →</button></div><div id="bars"></div></section>
+<details id="links"><summary>Project name &amp; links</summary><div class="row"><label>Project name<input id="name" placeholder="My project"></label><label>Public GitHub repository<input id="url" placeholder="https://github.com/…"></label><label>Live site or release URL<input id="release" placeholder="https://…"></label></div>
+<div class="row"><button id="load">Check public repo</button><p id="meta"></p></div><p id="status" role="status"></p>
+</details>
+<p id="feedback" role="alert"></p>
+<div id="writePane" class="grid"><nav id="stages" aria-label="Stages"></nav>
+<select id="selectStage" aria-label="Choose a stage"></select>
+<section id="editor">
+<small id="step"></small><h2 id="stage"></h2><p id="hint"></p>
+<label>Your note<textarea id="note" rows="4"></textarea></label>
+<label>Attach screenshots (optional)<input id="shots" type="file" accept="image/png,image/jpeg" multiple></label>
+<div id="images"></div>
+<details id="journal"><summary>How did you use Codex?</summary><p>Record the settings you actually used. Leave unknown fields blank.</p><div class="row"><label>What Codex did<input id="tool" placeholder="e.g. running tests"></label><label>Model used<input id="model" placeholder="As displayed"></label><label>Reasoning effort<input id="effort" placeholder="If known"></label></div>
+<label>Why this setting?<input id="why" placeholder="What made this task simple or complex?"></label>
+</details>
+<div class="row"><button id="prev">← Back</button><p id="saved" role="status"></p><button id="next"></button></div>
+</section></div>
+<div id="reviewPane" hidden>
+<div class="row"><h2>Review your evidence</h2><button id="download">Download ZIP</button></div>
+<p>The ZIP includes your notes and original screenshots. Check for personal information before sharing.</p>
 <div class="summary">
 <section><p>Screenshots</p><strong id="shotsCount"></strong></section>
 <section><p>Model journals</p><strong id="journalCount"></strong></section>
 <section><p>Link formats</p><strong id="linksCount"></strong></section>
 <button id="action"></button></div>
-<details><summary>Review evidence by stage</summary><p id="linksHint"></p><p>A journal includes the capability, model, effort and reason. Leave unknown settings blank.</p><div id="review"></div></details>
+<details id="checklist" open><summary>Review evidence by stage</summary><p id="linksHint"></p><p>A journal includes the capability, model, effort and reason. Leave unknown settings blank.</p><div id="review"></div></details>
 <details><summary>Activity timeline · latest edit per stage</summary><div id="recent"></div></details>
-<section><div class="row"><label>Project name<input id="name" placeholder="My project"></label><label>Public GitHub repository<input id="url" placeholder="https://github.com/…"></label><label>Live site or release URL<input id="release" placeholder="https://…"></label></div>
-<div class="row"><button id="load">Check public repo</button><p id="meta"></p></div><p id="status" role="status"></p><p id="feedback" role="alert"></p></section>
-<div class="grid"><nav id="stages" aria-label="Lifecycle"></nav><section>
-<h2 id="stage"></h2><p id="hint"></p>
-<label>Work and results<textarea id="note" rows="4" placeholder="What did you do? Include a prompt, decision or result."></textarea></label>
-<div class="row"><label>Codex capability<input id="tool" placeholder="e.g. running tests"></label><label>Model used<input id="model" placeholder="As displayed"></label><label>Reasoning effort<input id="effort" placeholder="If known"></label></div>
-<label>Why this setting?<input id="why" placeholder="What made this task simple or complex?"></label>
-<label>Attach screenshots · PNG or JPEG<input id="shots" type="file" accept="image/png,image/jpeg" multiple></label>
-<div id="images"></div><div class="row"><p id="saved"></p><button id="next">Next stage →</button></div></section></div>
+
+</div>
 <footer>One project per browser profile. Clearing site data deletes your draft. Export a report before leaving. Only the public repository check contacts GitHub. Redact sensitive details before attaching images.</footer></main>
 <script type="module" src="./app.mjs"></script></html>

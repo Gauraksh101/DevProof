@@ -14,7 +14,30 @@ function openDB(){
     req.onerror=reject
   })
 }
+const examples = [
+  'I kept losing screenshots while preparing my project report.',
+  'I planned a simple editor with a separate review screen.',
+  'I added a button that exports notes and screenshots together.',
+  'I ran the tests and checked the downloaded ZIP.',
+  'I noticed the form was crowded and moved extra fields into a menu.',
+  'I added setup instructions to the README.',
+  'I opened the public link in a signed-out browser.',
+  'I set up a workflow to run tests on each push.'
+]
+function showReview(on) {
+  $('reviewPane').hidden=!on
+  $('writePane').hidden=on
+  $('view').textContent=on?'← Back to writing':'Review & export →'
+  $('links').open=false
+  $('journal').open=false
+  if(on) $('checklist').open=true
+  window.scrollTo(0,0)
+}
+$('view').onclick=()=>showReview($('reviewPane').hidden)
+$('selectStage').onchange=()=>jump(Number($('selectStage').value))
+$('prev').onclick=()=>jump(Math.max(0,index-1))
 function jump(i) {
+  showReview(false)
   index=i
   render()
   $('note').focus()
@@ -26,7 +49,7 @@ function dashboard() {
   $('linksCount').textContent=Number(stats.repo)+Number(stats.release)+' / 2'
   const missing=stats.gaps[0]
   $('action').textContent=missing?'Add a note for '+missing.stage+' →':'Review all eight notes →'
-  $('action').onclick=()=>jump(missing?.i??0)
+  $('action').onclick=()=>{if(missing) jump(missing.i); else { $('checklist').open=true; $('checklist').scrollIntoView() }}
   $('recent').replaceChildren()
   if(!stats.timeline.length) $('recent').textContent='Edit a stage to start your timeline.'
   for(const row of stats.timeline) {
@@ -39,6 +62,12 @@ function dashboard() {
   for(const row of stats.rows) {
     const button=document.createElement('button')
     button.textContent=row.stage+' · '+(row.note?'Note added':'Missing note')+' · '+row.images+' images · '+(row.journal?'Journal filled':'Journal incomplete')
+    if(row.note) {
+      const preview=document.createElement('p')
+      preview.textContent=row.note
+      preview.style.whiteSpace='pre-wrap'
+      button.append(preview)
+    }
     button.onclick=()=>jump(row.i)
     $('review').append(button)
   }
@@ -66,8 +95,8 @@ function save(){
     const tx=db.transaction('projects','readwrite')
     tx.objectStore('projects').put(project,'draft')
     tx.oncomplete=()=>{if(!current.sample)$('saved').textContent='Saved on this device'}
-    tx.onabort=()=>{$('saved').textContent='Save failed. Export a backup.'}
-  } catch {$('saved').textContent='Storage unavailable. Export a backup.'}
+    tx.onabort=()=>{$('saved').textContent='Save failed. Download a ZIP.'}
+  } catch {$('saved').textContent='Storage unavailable. Download a ZIP.'}
 }
 function edit(){record().time=new Date().toISOString();save()}
 function render(){
@@ -78,21 +107,26 @@ function render(){
   $('stages').replaceChildren()
   current.records.forEach((r,i)=>{
     const b=document.createElement('button')
-    if(index===i)b.className='active'
-    b.onclick=()=>{index=i;render()}
+    if(index===i){b.className='active';b.setAttribute('aria-current','step')}
+    b.onclick=()=>jump(i)
     $('stages').append(b)
   })
   for(const key of ['name','url','release']){
     $(key).value=current[key]
     $(key).oninput=()=>{current[key]=$(key).value;if(key==='url')current.meta='';save()}
   }
+  $('step').textContent='STEP '+(index+1)+' OF 8'
+  $('prev').disabled=index===0
+  $('note').placeholder='Example: '+examples[index]
+  $('selectStage').replaceChildren(...current.records.map((r,i)=>new Option((i+1)+' · '+r.stage,i)))
+  $('selectStage').value=index
   $('stage').textContent=record().stage
   $('hint').textContent=hints[index]
   for(const key of ['note','model','tool','effort','why']){
     $(key).value=record()[key]||''
     $(key).oninput=()=>{record()[key]=$(key).value;edit()}
   }
-  $('next').textContent=index===7?'First stage ↑':'Next stage →'
+  $('next').textContent=index===7?'Review & export →':'Next: '+current.records[index+1].stage+' →'
   previews.forEach(url=>URL.revokeObjectURL(url))
   previews=[]
   $('images').replaceChildren()
@@ -114,8 +148,8 @@ $('shots').onchange=()=>{
   }
   record().files.push(...files);render();edit()
 }
-$('toggle').onclick=()=>{current=current.sample?project:sample;index=0;render()}
-$('next').onclick=()=>{index=(index+1)%8;render()}
+$('toggle').onclick=()=>{current=current.sample?project:sample;index=0;showReview(false);render()}
+$('next').onclick=()=>index===7?showReview(true):jump(index+1)
 $('load').onclick=async()=>{
   const target=current,url=target.url
   $('feedback').textContent=''
@@ -142,5 +176,5 @@ $('download').onclick=async()=>{
   }catch{$('feedback').textContent='Export failed. Try smaller images.'}
 }
 try{const saved=await openDB();if(saved)current=project=saved}
-catch{$('status').textContent='Storage unavailable. Export before closing.'}
+catch{$('links').open=true;$('status').textContent='Storage unavailable. Export before closing.'}
 render()

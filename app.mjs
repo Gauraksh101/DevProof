@@ -1,4 +1,4 @@
-﻿import {fresh,repoId,pack,archive} from './core.mjs'
+import {overview,fresh,repoId,pack,archive} from './core.mjs'
 const $=id=>document.getElementById(id)
 const hints=['Who has the problem? What did you learn?','Define the smallest useful outcome and how to check it.','Describe a change and link the commit.','Record the command, expected result and actual output.','Describe a finding and how you addressed it.','Link your setup guide and contributor instructions.','Record the release and how you verified it.','Explain the trigger, checks and results of an automated run.']
 let db,project=fresh(),index=0, previews=[]
@@ -14,7 +14,39 @@ function openDB(){
     req.onerror=reject
   })
 }
+function jump(i) {
+  index=i
+  render()
+  $('note').focus()
+}
+function dashboard() {
+  const stats=overview(current)
+  $('shotsCount').textContent=stats.images
+  $('journalCount').textContent=stats.journals+' / 8'
+  $('linksCount').textContent=Number(stats.repo)+Number(stats.release)+' / 2'
+  const missing=stats.gaps[0]
+  $('action').textContent=missing?'Add a note for '+missing.stage+' →':'Review all eight notes →'
+  $('action').onclick=()=>jump(missing?.i??0)
+  $('recent').replaceChildren()
+  if(!stats.timeline.length) $('recent').textContent='Edit a stage to start your timeline.'
+  for(const row of stats.timeline) {
+    const button=document.createElement('button')
+    button.textContent=row.stage+' · '+new Date(row.time).toLocaleString()+' — '+(row.note.slice(0,80)||'No note yet')
+    button.onclick=()=>jump(row.i)
+    $('recent').append(button)
+  }
+  $('review').replaceChildren()
+  for(const row of stats.rows) {
+    const button=document.createElement('button')
+    button.textContent=row.stage+' · '+(row.note?'Note added':'Missing note')+' · '+row.images+' images · '+(row.journal?'Journal filled':'Journal incomplete')
+    button.onclick=()=>jump(row.i)
+    $('review').append(button)
+  }
+  $('linksHint').textContent=[!stats.repo?'Enter a GitHub repository URL.':'',!stats.release?'Enter an HTTPS release or demo link.':''].join(' ').trim()||'Link formats look valid. Check public access separately.'
+}
+
 function summary(){
+  dashboard()
   $('title').textContent=current.name||'Your project'
   $('count').textContent=current.records.filter(r=>r.note.trim()).length+' of 8 stages with notes'
   $('meta').textContent=current.meta||'Optional · sends the repository name to GitHub'

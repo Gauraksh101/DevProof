@@ -1,4 +1,4 @@
-﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DevProof · Evidence studio</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#192e29;font:15px/1.5 system-ui}main,header{max-width:1120px;margin:auto;padding:20px 4%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -9,9 +9,23 @@ h1,h2,p{margin:0 0 8px}h1{font-size:clamp(26px,4vw,39px);letter-spacing:-1.5px}s
 .grid{display:grid;grid-template-columns:245px 1fr;gap:18px;margin:18px 0}nav button{display:flex;width:100%;justify-content:space-between;border:none;margin-top:5px;text-align:left}nav .active{background:#e1f4e9;color:#135943}nav{padding:16px;align-self:start}
 label{display:block;font-size:13px;font-weight:600;flex:1;min-width:155px;margin:7px 0}input,textarea{display:block;width:100%;margin-top:5px;font-size:15px;font-weight:400}textarea{resize:vertical}p,#status,footer{color:#526963;font-size:14px}#images img{width:85px;height:52px;object-fit:cover;display:block}#images button{font-size:12px;margin:5px}#status{margin-top:8px}#feedback{color:#9c4016}#count{font-size:18px}
 @media(max-width:700px){.grid{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr;padding:8px}nav button{font-size:13px;padding:8px}section{min-width:0;padding:15px}.hero{padding:18px}}
+.summary{display:grid;grid-template-columns:repeat(3,1fr) 1.6fr;gap:12px;margin-bottom:16px}
+.summary section{padding:14px 18px}.summary p{margin:0}.summary strong{font-size:26px;font-variant-numeric:tabular-nums}
+#action{background:#e1f4e9;border-radius:18px;color:#164a3e}
+details{padding:12px 16px;border:1px solid #dde1da;background:white;border-radius:14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}details p{margin:10px 0}details button{display:block;width:100%;text-align:left;margin-top:7px;font-size:14px}
+h1,details button,#meta{overflow-wrap:anywhere}input{min-width:0}button:focus-visible,summary:focus-visible{outline:3px solid #29755c}
+@media(max-width:700px){.summary{grid-template-columns:1fr 1fr}.summary section{padding:10px}.summary strong{font-size:21px}nav button{min-width:0}nav{min-width:0}}
 </style>
 <header><strong><b>✓</b>DevProof</strong><button id="toggle">Try sample project</button></header>
 <main><section class="hero"><div class="row"><div><small id="mode"></small><h1 id="title"></h1><div id="count"></div></div><button class="primary" id="download">↓ Export evidence ZIP</button></div><div id="bars"></div></section>
+<div class="summary">
+<section><p>Screenshots</p><strong id="shotsCount"></strong></section>
+<section><p>Model journals</p><strong id="journalCount"></strong></section>
+<section><p>Link formats</p><strong id="linksCount"></strong></section>
+<button id="action"></button></div>
+<details><summary>Review evidence by stage</summary><p id="linksHint"></p><p>A journal includes the capability, model, effort and reason. Leave unknown settings blank.</p><div id="review"></div></details>
+<details><summary>Activity timeline · latest edit per stage</summary><div id="recent"></div></details>
 <section><div class="row"><label>Project name<input id="name" placeholder="My project"></label><label>Public GitHub repository<input id="url" placeholder="https://github.com/…"></label><label>Live site or release URL<input id="release" placeholder="https://…"></label></div>
 <div class="row"><button id="load">Check public repo</button><p id="meta"></p></div><p id="status" role="status"></p><p id="feedback" role="alert"></p></section>
 <div class="grid"><nav id="stages" aria-label="Lifecycle"></nav><section>
@@ -21,5 +35,5 @@ label{display:block;font-size:13px;font-weight:600;flex:1;min-width:155px;margin
 <label>Why this setting?<input id="why" placeholder="What made this task simple or complex?"></label>
 <label>Attach screenshots · PNG or JPEG<input id="shots" type="file" accept="image/png,image/jpeg" multiple></label>
 <div id="images"></div><div class="row"><p id="saved"></p><button id="next">Next stage →</button></div></section></div>
-<footer>One project per browser profile. Clearing site data deletes your draft. Export a backup before leaving. Only the public repository check contacts GitHub. Redact sensitive details before attaching images.</footer></main>
+<footer>One project per browser profile. Clearing site data deletes your draft. Export a report before leaving. Only the public repository check contacts GitHub. Redact sensitive details before attaching images.</footer></main>
 <script type="module" src="./app.mjs"></script></html>

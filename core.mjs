@@ -1,4 +1,4 @@
-﻿export const stages = ['Understand','Plan','Build','Test','Review','Document','Ship','Automate']
+export const stages = ['Understand','Plan','Build','Test','Review','Document','Ship','Automate']
 export function fresh(sample=false) {
   const examples = ['Students lose track of library loans.','Sketch a due-date list and a renewal flow.','Added a sortable loans view.','Checked same-day and overdue loans.','Improved keyboard focus after review.']
   return {sample, name:sample?'Shelf · Demo':'', url:'', release:'', records:stages.map((stage,i)=>({
@@ -53,4 +53,22 @@ export async function archive(entries) {
   }
   const count=u16(entries.length)
   return new Blob([...parts,...directory,Uint8Array.from([80,75,5,6,0,0,0,0,...count,...count,...u32(size),...u32(offset),0,0])],{type:'application/zip'})
+}
+
+export function overview(project) {
+  const rows = project.records.map((r,i) => ({
+    i, stage:r.stage, time:r.time, note:r.note.trim(), images:r.files.length,
+    journal:['model','effort','tool','why'].every(key => r[key]?.trim())
+  }))
+  const timeline = rows.filter(row => row.time).sort((a,b) => b.time.localeCompare(a.time))
+  const gaps = rows.filter(row => !row.note)
+  let repo = false, release = false
+  try { repo = Boolean(repoId(project.url)) } catch {}
+  try {
+    const site = new URL(project.release)
+    release = site.protocol === 'https:' && !site.username && !site.password
+  } catch {}
+  return {rows, timeline, gaps, repo, release,
+    images:rows.reduce((sum,row) => sum+row.images,0),
+    journals:rows.filter(row => row.journal).length}
 }

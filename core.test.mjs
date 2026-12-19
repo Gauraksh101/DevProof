@@ -22,3 +22,31 @@ test('safe screenshot path and ZIP signature',async()=>{
   assert.equal(entries[0][0],'images/1-Understand-1.png')
   assert.equal(await (await archive(entries)).slice(0,2).text(),'PK')
 })
+import {overview} from './core.mjs'
+
+test('demo shows five notes but no invented journal entries or dates',()=>{
+  const stats=overview(fresh(true))
+  assert.equal(stats.gaps[0].stage,'Document')
+  assert.equal(stats.journals,0)
+  assert.deepEqual(stats.timeline,[])
+})
+test('timeline is newest first and does not change export order',()=>{
+  const p=fresh()
+  Object.assign(p.records[0],{time:'2026-01-01',note:'   ',model:'M',effort:' ',tool:'T',why:'W'})
+  Object.assign(p.records[1],{time:'2026-01-02',files:[{}],model:'M',effort:'light',tool:'T',why:'W'})
+  const stats=overview(p)
+  assert.deepEqual(stats.timeline.map(row=>row.i),[1,0])
+  assert.equal(stats.gaps.length,8)
+  assert.equal(stats.journals,1)
+  assert.equal(stats.images,1)
+  assert.equal(p.records[0].stage,'Understand')
+})
+test('link format checks reject embedded credentials',()=>{
+  const p=fresh()
+  p.url='https://github.com/example/demo'
+  p.release='https://secret@example.com'
+  assert.equal(overview(p).repo,true)
+  assert.equal(overview(p).release,false)
+  p.release='https://example.org/demo'
+  assert.equal(overview(p).release,true)
+})

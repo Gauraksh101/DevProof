@@ -1,0 +1,25 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevProof · Evidence studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#192e29;font:15px/1.5 system-ui}main,header{max-width:1120px;margin:auto;padding:20px 4%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #d6dcd5}strong{font-size:22px;letter-spacing:-1px}strong b{background:#184a3f;color:#cbff79;padding:4px 8px;border-radius:9px;margin-right:8px}
+button,input,textarea{font:inherit;border:1px solid #d5ddd8;padding:10px 13px;border-radius:9px;background:white;color:inherit}button{cursor:pointer;font-weight:600}button:hover{border-color:#338569}button.primary{background:#c9fa86;border:none;color:#153c31}section,nav{background:white;border:1px solid #dde1da;border-radius:18px;padding:22px}
+.hero{background:#123d34;color:white;margin:6px 0 20px;padding:28px;background-image:radial-gradient(#ffffff15 1px, transparent 1px);background-size:13px 13px}
+h1,h2,p{margin:0 0 8px}h1{font-size:clamp(26px,4vw,39px);letter-spacing:-1.5px}small{font:12px monospace;letter-spacing:1px;color:#bcf67d}#bars{display:flex;gap:5px;margin-top:20px}#bars span{height:6px;flex:1;border-radius:5px;background:#477065}#bars .on{background:#bcf67d}
+.grid{display:grid;grid-template-columns:245px 1fr;gap:18px;margin:18px 0}nav button{display:flex;width:100%;justify-content:space-between;border:none;margin-top:5px;text-align:left}nav .active{background:#e1f4e9;color:#135943}nav{padding:16px;align-self:start}
+label{display:block;font-size:13px;font-weight:600;flex:1;min-width:155px;margin:7px 0}input,textarea{display:block;width:100%;margin-top:5px;font-size:15px;font-weight:400}textarea{resize:vertical}p,#status,footer{color:#526963;font-size:14px}#images img{width:85px;height:52px;object-fit:cover;display:block}#images button{font-size:12px;margin:5px}#status{margin-top:8px}#feedback{color:#9c4016}#count{font-size:18px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr;padding:8px}nav button{font-size:13px;padding:8px}section{min-width:0;padding:15px}.hero{padding:18px}}
+</style>
+<header><strong><b>✓</b>DevProof</strong><button id="toggle">Try sample project</button></header>
+<main><section class="hero"><div class="row"><div><small id="mode"></small><h1 id="title"></h1><div id="count"></div></div><button class="primary" id="download">↓ Export evidence ZIP</button></div><div id="bars"></div></section>
+<section><div class="row"><label>Project name<input id="name" placeholder="My project"></label><label>Public GitHub repository<input id="url" placeholder="https://github.com/…"></label><label>Live site or release URL<input id="release" placeholder="https://…"></label></div>
+<div class="row"><button id="load">Check public repo</button><p id="meta"></p></div><p id="status" role="status"></p><p id="feedback" role="alert"></p></section>
+<div class="grid"><nav id="stages" aria-label="Lifecycle"></nav><section>
+<h2 id="stage"></h2><p id="hint"></p>
+<label>Work and results<textarea id="note" rows="4" placeholder="What did you do? Include a prompt, decision or result."></textarea></label>
+<div class="row"><label>Codex capability<input id="tool" placeholder="e.g. running tests"></label><label>Model used<input id="model" placeholder="As displayed"></label><label>Reasoning effort<input id="effort" placeholder="If known"></label></div>
+<label>Why this setting?<input id="why" placeholder="What made this task simple or complex?"></label>
+<label>Attach screenshots · PNG or JPEG<input id="shots" type="file" accept="image/png,image/jpeg" multiple></label>
+<div id="images"></div><div class="row"><p id="saved"></p><button id="next">Next stage →</button></div></section></div>
+<footer>One project per browser profile. Clearing site data deletes your draft. Export a backup before leaving. Only the public repository check contacts GitHub. Redact sensitive details before attaching images.</footer></main>
+<script type="module" src="./app.mjs"></script></html>

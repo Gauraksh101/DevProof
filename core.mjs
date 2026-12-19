@@ -1,0 +1,56 @@
+﻿export const stages = ['Understand','Plan','Build','Test','Review','Document','Ship','Automate']
+export function fresh(sample=false) {
+  const examples = ['Students lose track of library loans.','Sketch a due-date list and a renewal flow.','Added a sortable loans view.','Checked same-day and overdue loans.','Improved keyboard focus after review.']
+  return {sample, name:sample?'Shelf · Demo':'', url:'', release:'', records:stages.map((stage,i)=>({
+    stage, note:sample?examples[i]||'':'', files:[]
+  }))}
+}
+export function repoId(value) {
+  const match = value.trim().match(/^https:\/\/github\.com\/([a-z\d-]+\/[\w.-]+)\/?$/i)
+  if (!match || /\/\.+$/.test(match[1])) throw Error('Enter a public URL like https://github.com/owner/project')
+  return match[1]
+}
+export function pack(project) {
+  const entries = []
+  const lines = ['# '+(project.sample?'FICTIONAL SAMPLE — ':'')+(project.name||'Untitled'), '',
+    'Repository: '+(project.url||'Missing'), 'Release: '+(project.release||'Missing')]
+  if (project.meta) lines.push('GitHub snapshot: '+project.meta)
+  for (const [i,r] of project.records.entries()) {
+    lines.push('', '## '+r.stage,'',r.note||'No note recorded','',
+      'Last edited: '+(r.time||'—'),'Capability: '+(r.tool||'—'),'Model: '+(r.model||'—'),
+      'Reasoning effort: '+(r.effort||'—'),'Why: '+(r.why||'—'),'')
+    r.files.forEach((file,j)=>{
+      const path = 'images/'+(i+1)+'-'+r.stage+'-'+(j+1)+(file.type==='image/png'?'.png':'.jpg')
+      entries.push([path,file])
+      lines.push('![Screenshot]('+path+')')
+    })
+  }
+  entries.push(['Evidence.md',new Blob([lines.join('  \n')])])
+  return entries
+}
+
+// ZIP store mode: PNG and JPEG inputs are already compressed.
+export async function archive(entries) {
+  const parts=[], directory=[]
+  let offset=0, size=0
+  const u16=n=>[n&255,(n>>>8)&255]
+  const u32=n=>[...u16(n),...u16(n>>>16)]
+  for(const [path,file] of entries) {
+    const name=new TextEncoder().encode(path)
+    const data=new Uint8Array(await file.arrayBuffer())
+    let crc=-1
+    for(const byte of data) {
+      crc^=byte
+      for(let bit=0;bit<8;bit++) crc=(crc>>>1)^((crc&1)?0xedb88320:0)
+    }
+    const common=[20,0,0,0,0,0,0,0,33,0,...u32(~crc),...u32(data.length),...u32(data.length),...u16(name.length),0,0]
+    const header=Uint8Array.from([80,75,3,4,...common,...name])
+    const record=Uint8Array.from([80,75,1,2,20,0,...common,...Array(10).fill(0),...u32(offset),...name])
+    parts.push(header,data)
+    directory.push(record)
+    offset+=header.length+data.length
+    size+=record.length
+  }
+  const count=u16(entries.length)
+  return new Blob([...parts,...directory,Uint8Array.from([80,75,5,6,0,0,0,0,...count,...count,...u32(size),...u32(offset),0,0])],{type:'application/zip'})
+}

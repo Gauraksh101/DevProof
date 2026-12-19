@@ -17,3 +17,7 @@ Seven Node tests passed. An isolated Chrome session opened a blank project, swit
 1. Write a note about the problem under Understand. Try sample project opens a separate temporary example.
 2. Optionally attach screenshots and expand How did you use Codex? to record your settings. Use Next or choose a stage directly.
 3. Open Project name & links to add submission details. Choose Review & export to check the notes, then Download ZIP.
+
+## Public repository check
+
+Open Project name & GitHub links. Paste a public GitHub repository URL and choose Check public repo. In the sample, Use example link fills a public example. The check queries GitHub for metadata, up to five recent commits and the file tree. It sends no notes, screenshots or credentials. A snapshot stays in the report until removed or the URL changes. Detected filenames do not establish passing tests. Unknown means the file list was incomplete or unavailable.

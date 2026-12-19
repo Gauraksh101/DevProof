@@ -50,3 +50,38 @@ test('link format checks reject embedded credentials',()=>{
   p.release='https://example.org/demo'
   assert.equal(overview(p).release,true)
 })
+
+import {inspectRepo} from './core.mjs'
+
+function github(paths, truncated=false) {
+  return async (url,options)=>{
+    assert.equal(options.credentials,'omit')
+    assert.equal(options.referrerPolicy,'no-referrer')
+    const payload=url.endsWith('/demo')?{private:false,name:'demo',full_name:'test/demo',default_branch:'main'}
+      :url.includes('/commits?')?[{sha:'abc123',commit:{committer:{date:'2026-01-01T00:00:00Z'}}}]
+      :{truncated,tree:paths.map(path=>({path,type:'blob'}))}
+    return {ok:true,json:async()=>payload}
+  }
+}
+test('public snapshot exports evidence links without changing notes',async()=>{
+  const p=fresh()
+  p.url='https://github.com/test/demo'
+  p.records[0].note='My note'
+  p.snapshot=await inspectRepo(p.url,github(['README.md','AGENTS.md','core.test.mjs','.github/workflows/test.yml']))
+  assert.ok(p.snapshot.results.every(row=>row.endsWith('Found')))
+  const report=await pack(p)[0][1].text()
+  assert.ok(report.includes('https://github.com/test/demo/commit/abc123'))
+  assert.ok(report.includes('My note'))
+})
+test('partial file trees distinguish unknown from missing',async()=>{
+  const url='https://github.com/test/demo'
+  const partial=await inspectRepo(url,github(['README.md'],true))
+  assert.ok(partial.results[0].endsWith('Found'))
+  assert.ok(partial.results[1].endsWith('Unknown'))
+  const full=await inspectRepo(url,github(['notes.txt']))
+  assert.ok(full.results.every(row=>row.endsWith('Not detected')))
+})
+test('private and rate-limited requests stop before history lookup',async()=>{
+  await assert.rejects(inspectRepo('https://github.com/test/demo',async()=>({ok:false,status:429})),/limited/)
+  await assert.rejects(inspectRepo('https://github.com/test/demo',async()=>({ok:true,json:async()=>({private:true})})),/Only public/)
+})

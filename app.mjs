@@ -1,4 +1,4 @@
-import {overview,fresh,repoId,pack,archive} from './core.mjs'
+import {overview,fresh,inspectRepo,pack,archive} from './core.mjs'
 const $=id=>document.getElementById(id)
 const hints=['Who has the problem? What did you learn?','Define the smallest useful outcome and how to check it.','Describe a change and link the commit.','Record the command, expected result and actual output.','Describe a finding and how you addressed it.','Link your setup guide and contributor instructions.','Record the release and how you verified it.','Explain the trigger, checks and results of an automated run.']
 let db,project=fresh(),index=0, previews=[]
@@ -100,6 +100,8 @@ function save(){
 }
 function edit(){record().time=new Date().toISOString();save()}
 function render(){
+  $('example').hidden=!current.sample
+  showSnapshot()
   $('feedback').textContent=''
   $('mode').textContent=current.sample?'FICTIONAL SAMPLE · TEMPORARY':'EVIDENCE STUDIO / LOCAL'
   $('toggle').textContent=current.sample?'Back to my project':'Try sample project'
@@ -113,7 +115,7 @@ function render(){
   })
   for(const key of ['name','url','release']){
     $(key).value=current[key]
-    $(key).oninput=()=>{current[key]=$(key).value;if(key==='url')current.meta='';save()}
+    $(key).oninput=()=>{current[key]=$(key).value;if(key==='url'){current.meta='';delete current.snapshot;showSnapshot();$('feedback').textContent=''}save()}
   }
   $('step').textContent='STEP '+(index+1)+' OF 8'
   $('prev').disabled=index===0
@@ -150,21 +152,60 @@ $('shots').onchange=()=>{
 }
 $('toggle').onclick=()=>{current=current.sample?project:sample;index=0;showReview(false);render()}
 $('next').onclick=()=>index===7?showReview(true):jump(index+1)
+function showSnapshot(){
+  const box=$('snapshot')
+  box.replaceChildren()
+  if(!current.snapshot)return
+  const {results,history}=current.snapshot
+  const checks=document.createElement('p')
+  checks.textContent=results.join('   /   ')
+  const info=document.createElement('p')
+  info.textContent='File names only. This does not confirm tests passed or workflows ran.'
+  const details=document.createElement('details')
+  const caption=document.createElement('summary')
+  caption.textContent='Recent commits'
+  details.append(caption)
+  for(const item of history){
+    const line=document.createElement('p')
+    const [date,url]=item.split(' · ')
+    if(url && url.startsWith('https://github.com/')){
+      const link=document.createElement('a')
+      link.href=url
+      link.rel='noreferrer'
+      link.target='_blank'
+      link.textContent=date+' · '+url.split('/').pop().slice(0,8)+' ↗'
+      line.append(link)
+    } else line.textContent=item
+    details.append(line)
+  }
+  const remove=document.createElement('button')
+  remove.textContent='Remove GitHub summary'
+  remove.onclick=()=>{delete current.snapshot;current.meta='';showSnapshot();save()}
+  box.append(checks,info,details,remove)
+}
+$('example').onclick=()=>{
+  $('url').value='https://github.com/octocat/Hello-World'
+  $('url').dispatchEvent(new Event('input'))
+  $('url').focus()
+}
 $('load').onclick=async()=>{
   const target=current,url=target.url
   $('feedback').textContent=''
   try{
-    const id=repoId(url)
     $('load').disabled=true
-    const res=await fetch('https://api.github.com/repos/'+id,{credentials:'omit',referrerPolicy:'no-referrer'})
-    if(!res.ok)throw Error('GitHub returned '+res.status+'. Check the public URL or continue manually.')
-    const info=await res.json()
+    $('load').textContent='Checking GitHub…'
+    const snapshot=await inspectRepo(url)
     if(current!==target||target.url!==url)return
-    if(!current.name)current.name=info.name
-    current.meta=info.full_name+' · '+info.default_branch+' · last push '+info.pushed_at+' · checked '+new Date().toISOString()
+    if(!current.name)current.name=snapshot.name
+    current.meta=snapshot.summary
+    current.snapshot=snapshot
     render();save()
-  }catch(e){$('feedback').textContent=e.message}
-  finally{$('load').disabled=false}
+  }catch(e){
+    if(current===target && target.url===url) $('feedback').textContent=e.message+' Your notes are unchanged.'
+  }finally{
+    $('load').disabled=false
+    $('load').textContent='Check public repo'
+  }
 }
 $('download').onclick=async()=>{
   try{

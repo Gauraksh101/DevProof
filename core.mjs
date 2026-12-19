@@ -15,6 +15,10 @@ export function pack(project) {
   const lines = ['# '+(project.sample?'FICTIONAL SAMPLE — ':'')+(project.name||'Untitled'), '',
     'Repository: '+(project.url||'Missing'), 'Release: '+(project.release||'Missing')]
   if (project.meta) lines.push('GitHub snapshot: '+project.meta)
+  if (project.snapshot) {
+    lines.push('', '### Repository files', ...project.snapshot.results,
+      'File names only. No test or workflow results inferred.', '', '### Recent commits', ...project.snapshot.history)
+  }
   for (const [i,r] of project.records.entries()) {
     lines.push('', '## '+r.stage,'',r.note||'No note recorded','',
       'Last edited: '+(r.time||'—'),'Capability: '+(r.tool||'—'),'Model: '+(r.model||'—'),
@@ -71,4 +75,36 @@ export function overview(project) {
   return {rows, timeline, gaps, repo, release,
     images:rows.reduce((sum,row) => sum+row.images,0),
     journals:rows.filter(row => row.journal).length}
+}
+
+export async function inspectRepo(url, request=fetch) {
+  const id=repoId(url)
+  async function read(path) {
+    const response=await request('https://api.github.com/repos/'+id+path,{
+      credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(12000)
+    })
+    if (!response.ok) {
+      if ([403,429].includes(response.status)) throw Error('GitHub limited this request. Try again later or continue manually.')
+      throw Error('GitHub returned '+response.status+'. Check that the repository is public.')
+    }
+    return response.json()
+  }
+  const info=await read('')
+  if (info.private!==false) throw Error('Only public repositories can be checked.')
+  const commits=await read('/commits?per_page=5').catch(()=>null)
+  const head=commits?.[0]?.sha
+  const tree=head ? await read('/git/trees/'+head+'?recursive=1').catch(()=>null) : null
+  const paths=tree?.tree?.filter(item=>item.type==='blob').map(item=>item.path)||[]
+  function check(pattern) {
+    return paths.some(path=>pattern.test(path))?'Found':!tree?.tree || tree.truncated?'Unknown':'Not detected'
+  }
+  const results=[
+    'README · '+check(/^readme(?:\..+)?$/i),
+    'AGENTS.md · '+check(/^AGENTS\.md$/),
+    'Test files · '+check(/(?:^|\/)(?:test_[^/]+\.py|[^/]+\.(?:test|spec)\.[cm]?[jt]sx?|[^/]+_test\.(?:go|py)|(?:tests?|__tests__)\/[^/]+\.(?:[cm]?[jt]sx?|py|go|rb))$/i),
+    'GitHub Actions · '+check(/^\.github\/workflows\/[^/]+\.ya?ml$/)
+  ]
+  const summary=info.full_name+' · '+info.default_branch+' · checked '+new Date().toISOString()
+  const history=commits?.length ? commits.map(c=>c.commit.committer.date.slice(0,10)+' · https://github.com/'+id+'/commit/'+c.sha) : ['Commit history unavailable']
+  return {name:info.name,summary,results,history}
 }

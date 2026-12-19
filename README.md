@@ -1,8 +1,8 @@
-﻿# DevProof
+# DevProof
 
 Run `node server.cjs` with Node 22 or newer. Visit http://127.0.0.1:4173. Run `node --test` to test.
 
-Try the fictional sample or enter your own notes. Export creates a Markdown report and image folder inside a ZIP. Review the contents before sharing. The report is a snapshot, not an importable backup. Only one personal draft is saved in IndexedDB per browser origin. The optional public GitHub check fetches repository metadata only.
+Try the fictional sample or enter your own notes. Export creates a Markdown report and image folder inside a ZIP. Review the contents before sharing. The report is a snapshot, not an importable backup. Only one personal draft is saved in IndexedDB per browser origin. The optional GitHub check reads public repository metadata, recent commit history and file paths.
 
 ## Dashboard checks
 
@@ -10,7 +10,7 @@ Stage progress counts nonblank notes. The journal counter requires a capability,
 
 ## Local verification
 
-Seven Node tests passed. An isolated Chrome session opened a blank project, switched to the fictional sample, followed the suggestion to Document and returned to zero personal notes. The public-repository CI workflow runs syntax and unit checks on pushes and pull requests. Its hosted run is pending publication.
+Ten Node tests passed. An isolated Chrome session opened a blank project, switched to the fictional sample, followed the suggestion to Document and returned to zero personal notes. The public-repository CI workflow runs syntax and unit checks on pushes and pull requests. Check the Actions tab for hosted results.
 
 ## Quick start
 
@@ -28,4 +28,4 @@ Select a segment of the progress bar to open that stage. A filled segment means 
 
 Choose Review & export, then Preview PDF. Review your screenshots before sharing. Select Print / Save PDF and choose Save as PDF in your browser. Disable headers and footers to omit the local URL. Printing uses a light layout even in dark mode. ZIP export remains available for the original screenshots and Markdown.
 
-The suite now has ten tests. A local Chrome check produced a two-page fictional sample PDF with eight stages, hid editor controls in print mode and checked navigation at 360 pixels.
+A local Chrome check produced a two-page fictional sample PDF with eight stages, hid editor controls in print mode and checked navigation at 360 pixels.
